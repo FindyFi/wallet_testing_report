@@ -1,0 +1,422 @@
+{
+  "_about": [
+    "All wording of the page. Edit it here; no code changes needed.",
+    "{like_this} marks a hole the renderer fills in. Everything is escaped, except",
+    "panel_key_html and the bodies in content/info.json, which may hold inline HTML.",
+    "A key the data needs and this file lacks stops the build with a message naming it.",
+    "The blocks under 'About this report' are in content/info.json."
+  ],
+  "page": {
+    "title": "Wallet interoperability · {date}",
+    "h1": "Wallet interoperability",
+    "subline": "Findy Wallet Tester · test run {datetime}",
+    "status_aria": "Overall status",
+    "footer": "Generated {datetime}",
+    "about_heading": "About this report",
+    "about_tests_heading": "About these tests",
+    "left_out_heading": "What is left out",
+    "history_heading": "History",
+    "view_summary": "Summary",
+    "view_detailed": "Detailed",
+    "view_aria": "Detailed view",
+    "view_hint": "Detailed adds why and where test cases stopped, changes from the previous run, the full run history, and each wallet's build and device."
+  },
+  "top_links": [
+    [
+      "about-tests",
+      "About these tests"
+    ],
+    [
+      "left-out",
+      "What is left out"
+    ],
+    [
+      "reading-the-matrix",
+      "Reading the matrix"
+    ],
+    [
+      "questions-or-issues",
+      "Questions or issues"
+    ]
+  ],
+  "framework_tip": "Stopped by the test setup, for example by missing configuration, a device PIN prompt or a lost device session. Shown in the matrix, not counted in any figure.",
+  "overview_note": "Figures count only the test cases shown in the matrix, except those stopped by the test setup. Wallets, issuers and verifiers that passed nothing in this run are not shown.",
+  "about_tests": "Each test case runs a full issuance or verification flow between one wallet app and one issuer or verifier, on Android and without manual steps.",
+  "left_out": "Wallets, issuers and verifiers that passed no test case in the run are not shown, and their test cases are not counted. Test cases stopped by the test setup are shown but not counted.",
+  "left_out_history": " Earlier runs are counted the same way. The overview names those that dropped out after the previous run, and the run history in the Detailed view names them for each run.",
+  "safe_link_schemes": [
+    "http://",
+    "https://",
+    "mailto:"
+  ],
+  "matrix": {
+    "not_counted": "not counted",
+    "blocked": "blocked",
+    "undelivered": "not delivered",
+    "failed": "failed",
+    "inconclusive": "inconclusive",
+    "headline": "test cases passed in this run",
+    "outage": "Most test cases in this run ended in an error ({errors} of {ran}), which points to a test-environment outage.",
+    "coll_passed": "{passed} of {total} passed",
+    "dropped": "Shown in the previous run ({day}), left out of this one for passing nothing: {names}.",
+    "no_report": " (no pytest report for this run)",
+    "tip_build": "Build {build}",
+    "tip_updated": "Updated during this run: {from} → {to}",
+    "tip_update_available": "A newer build was available but not installed",
+    "no_test": "Not tested",
+    "reason_line": "{label}: {description}",
+    "reached": "Last step reached: {reached} ({n} step{s} recorded).",
+    "retry": "Passed on attempt {attempts}, after {earlier} failed attempt{s}.",
+    "other_caption": "Issuers and verifiers not yet in a collection.",
+    "passed_word": "passed",
+    "row_total": "{passed}/{total} passed",
+    "results_heading": "Results matrix",
+    "empty_no_tests": "No issuance or verification test cases in this run.",
+    "empty_no_pass": "No wallet passed a test case in this run.",
+    "corner": "Issuer or verifier",
+    "passed_head": "Passed",
+    "key_passed_term": "Passed",
+    "key_passed": "the whole flow completed.",
+    "key_failed_term": "Failed",
+    "key_failed_summary": "the flow stopped. The Detailed view shows why.",
+    "key_failed_detail": "the flow stopped. The label under the mark says why.",
+    "key_incon_term": "Inconclusive",
+    "key_incon": "no success or error before the time limit, or an error the testing tool could not classify. No verdict.",
+    "key_blocked_term": "Blocked",
+    "key_or": "or",
+    "key_undelivered_term": "not delivered",
+    "key_uncounted_term": "Not counted",
+    "key_uncounted": "the test setup stopped the test case. Not counted in any figure.",
+    "key_started": "Passed in this run,",
+    "key_started_since": "not in the previous run ({date})",
+    "key_stopped": "Did not pass in this run,",
+    "key_stopped_since": "passed in the previous run",
+    "in_matrix": "in the matrix",
+    "reason_key_caption": "Why test cases did not pass, counted over the matrix.",
+    "devices_one": "All wallets ran on {phrase}.",
+    "devices_was": " In the previous run ({day}), {quant} ran on {where}.",
+    "devices_all": "all of them",
+    "devices_some": "{k}/{n} of them",
+    "devices_elsewhere": "a different device",
+    "devices_many": "{who} ran on {phrase}.",
+    "flow_heading": "Where the flow stopped",
+    "flow_caption": "Each line shows the steps of one kind of test case, left to right. The number under a step counts the test cases in the matrix that stopped there. The last step counts those that passed.",
+    "flow_step_tip": "{label}: {caption}.",
+    "flow_stopped_tip": "{n} {suite} test case{s} stopped here.",
+    "flow_clear_tip": "No {suite} test case stopped here.",
+    "flow_done_tip": "{n} {suite} test case{s} passed.",
+    "flow_stopped": "stopped",
+    "flow_complete": "Complete",
+    "flow_passed": "passed",
+    "off_head_one": "{n} test case is not on the lines above, because ",
+    "off_head_many": "{n} test cases are not on the lines above, because ",
+    "off_testing_one": "the test setup stopped it.",
+    "off_testing_many": "the test setup stopped them.",
+    "off_unrecorded_one": "the run did not record how far it got.",
+    "off_unrecorded_many": "the run did not record how far they got.",
+    "since_title": "Changes from the previous run on",
+    "was_outage": " (a test-environment outage)",
+    "both_lead": "Tested in both runs:",
+    "both_now": "Passed in this run",
+    "both_then": "in the previous run",
+    "left_out_then": "{left} of these {both} were not shown in the previous run ({day}), because their wallet, issuer or verifier passed nothing in it. They are compared here anyway.",
+    "new_lead": "New in this run:",
+    "new_passed": "Passed",
+    "stopped_then": "{n} more test case{s} ran in both runs, but the previous run ({day}) did not count {them}.",
+    "started_title": "Passed in this run, not in the previous run",
+    "stopped_title": "Passed in the previous run, not in this run",
+    "moves_none": "None.",
+    "move_item": "{row} {role} with {column}",
+    "key_sep": ": ",
+    "build_only": "build {code}",
+    "build_main_code": "{main} ({code})",
+    "join_and": " and ",
+    "join_formats": " · ",
+    "join_types": " / ",
+    "retry_caption": "on retry"
+  },
+  "vocab": {
+    "reasons": {
+      "unroutable": {
+        "label": "Not delivered",
+        "short": "not delivered",
+        "description": "The offer or request link never reached the wallet, because no app on the device opens it. No verdict on the wallet, issuer or verifier."
+      },
+      "rejected": {
+        "label": "Rejected",
+        "short": "rejected",
+        "description": "The flow ended in an error after the wallet got the offer or request. The error can come from the wallet, issuer or verifier, and the cell's tooltip quotes it."
+      },
+      "no_match": {
+        "label": "No match",
+        "short": "no match",
+        "description": "The wallet showed the request but found no matching credential, although it was issued one of that type in this run."
+      },
+      "nothing_to_present": {
+        "label": "Nothing to present",
+        "short": "nothing held",
+        "description": "The wallet held no suitable credential, so it had nothing to share."
+      },
+      "not_stored": {
+        "label": "Not stored",
+        "short": "not stored",
+        "description": "The wallet accepted the credential, but its credential count did not go up."
+      },
+      "dismissed": {
+        "label": "Dismissed",
+        "short": "dismissed",
+        "description": "The wallet went back to its home screen without showing anything to accept or share."
+      },
+      "absent": {
+        "label": "Absent",
+        "short": "absent",
+        "description": "The wallet never came to the foreground."
+      },
+      "processing": {
+        "label": "Timed out",
+        "short": "timed out",
+        "description": "No success or error appeared before the time limit. The wallet was still working or showed a screen the testing tool does not recognise. No verdict."
+      },
+      "prompt_loop": {
+        "label": "Prompt loop",
+        "short": "prompt loop",
+        "description": "The wallet kept asking for the same confirmation or authentication. Each answered prompt was followed by a new one, so the flow did not move on."
+      },
+      "crashed": {
+        "label": "Crashed",
+        "short": "crashed",
+        "description": "The wallet app crashed or stopped responding during the flow. Android showed its crash or not-responding dialog."
+      },
+      "lost_session": {
+        "label": "Session lost",
+        "short": "session lost",
+        "description": "The test setup lost its connection to the device during the test case. Says nothing about interoperability. Not counted."
+      },
+      "setup": {
+        "label": "Test setup",
+        "short": "setup",
+        "description": "The test setup stopped the test case, for example by missing configuration, a device PIN or fingerprint prompt, a wallet that needs manual onboarding, or a testing tool error. Says nothing about interoperability. Not counted."
+      },
+      "blocked": {
+        "label": "Blocked",
+        "short": "blocked",
+        "description": "The wallet held no credential of the requested type, because its issuance did not pass in this run. No verdict on the wallet or verifier."
+      }
+    },
+    "states": {
+      "pass": "Passed",
+      "fail": "Failed",
+      "incon": "Inconclusive",
+      "skip": "Skipped",
+      "none": "Not tested",
+      "uncounted": "Not counted",
+      "blocked": "Blocked",
+      "undelivered": "Not delivered"
+    },
+    "changes": {
+      "broke": {
+        "label": "Passed in the previous run, not in this run",
+        "tooltip": "Did not pass in this run, passed in the previous run ({prev_date})."
+      },
+      "fixed": {
+        "label": "Passed in this run, not in the previous run",
+        "tooltip": "Passed in this run, not in the previous run ({prev_date})."
+      },
+      "reason": {
+        "label": "Reason changed",
+        "tooltip": "Did not pass in this run or the previous run. The reason changed (previously {prev_reason}).",
+        "tooltip_unknown": "Did not pass in this run or the previous run. The previous run recorded no reason."
+      },
+      "new": {
+        "label": "Not tested in the previous run",
+        "tooltip": "Not tested in the previous run."
+      }
+    },
+    "blocked": {
+      "key_text": "no verdict was possible. Blocked: the wallet held no credential of the requested type, because its issuance did not pass in this run. Not delivered: the offer or request link never reached the wallet.",
+      "tip_typed": "Blocked: the wallet held no {type}, because its issuance did not pass in this run. No verdict on the wallet or verifier.",
+      "tip_untyped": "Blocked: the wallet held no credential from {type}, because its issuance did not pass in this run. No verdict on the wallet or verifier."
+    },
+    "undelivered": {
+      "tip": {
+        "issuance": "Not delivered: the offer link never reached the wallet, because no app on the device opens it. No verdict on the wallet or issuer.",
+        "verification": "Not delivered: the request link never reached the wallet, because no app on the device opens it. No verdict on the wallet or verifier."
+      }
+    },
+    "suites": {
+      "issuance": "Issuance",
+      "verification": "Verification"
+    },
+    "steps": {
+      "issuance": {
+        "deliver": {
+          "label": "Offer link delivered",
+          "caption": "the offer link reaches the wallet"
+        },
+        "open": {
+          "label": "Wallet opens",
+          "caption": "the wallet app comes to the foreground"
+        },
+        "present": {
+          "label": "Offer shown",
+          "caption": "the wallet shows the offer"
+        },
+        "accept": {
+          "label": "Accepted without error",
+          "caption": "the user accepts the credential and it is saved without an error"
+        },
+        "keep": {
+          "label": "Credential stored",
+          "caption": "the wallet's credential count goes up"
+        }
+      },
+      "verification": {
+        "deliver": {
+          "label": "Request link delivered",
+          "caption": "the request link reaches the wallet"
+        },
+        "open": {
+          "label": "Wallet opens",
+          "caption": "the wallet app comes to the foreground"
+        },
+        "present": {
+          "label": "Request shown",
+          "caption": "the wallet shows the request"
+        },
+        "match": {
+          "label": "Matching credential found",
+          "caption": "the wallet finds a credential that matches the request"
+        },
+        "accept": {
+          "label": "Approved without error",
+          "caption": "the user approves sharing and the presentation is sent without an error"
+        },
+        "keep": {
+          "label": "Presentation shared",
+          "caption": "the presentation reaches the verifier"
+        }
+      }
+    },
+    "roles": {
+      "issuance": "issuer",
+      "verification": "verifier"
+    },
+    "roles_plural": {
+      "issuance": "Issuers",
+      "verification": "Verifiers"
+    },
+    "device": {
+      "emulator": "Emulator · {os}",
+      "phone": "Phone ({model}) · {os}",
+      "none": "{os}"
+    }
+  },
+  "chart_caption_summary": "Each bar is one run of the last 7 days, split into passed, failed and no verdict (grey, meaning inconclusive, blocked or not delivered). Bar height is the number of test cases counted. Wallets, issuers and verifiers that passed nothing in a run are left out of its bar, and the Detailed view names them.",
+  "chart_caption_detailed": "Each bar is one run, split into passed, failed and no verdict (grey, meaning inconclusive, blocked or not delivered). Bar height is the number of test cases counted. The chart shows the last 7 days, and earlier runs where a collection joined or left, a wallet dropped out, returned or joined, or the number of test cases or passes changed by a fifth or more. ⫽ marks runs not shown. Wallets, issuers and verifiers that passed nothing in a run are left out of its bar, and the run history names them. Test cases stopped by the test setup are not counted.",
+  "notes_caption": " Numbered lines under the All collections chart mark testing tool updates, listed in the testing tool changelog.",
+  "no_week_note": "No other run in the last 7 days. The Detailed view shows earlier runs.",
+  "tool_intro": "When a wallet update changes its screens, the testing tool needs an update before it can test the new version. Until then, that wallet's results can drop.",
+  "tool_intro_strip": " Numbers match the lines under the All collections chart.",
+  "hist_other_caption": "Issuers and verifiers not yet in a collection.",
+  "hist_trend_all": "All collections",
+  "glyph_label": {
+    "no_result": "no result",
+    "nothing_passed": "nothing passed",
+    "outage": "outage"
+  },
+  "glyph_sentence": {
+    "no_result": "○ marks a run with no test cases counted.",
+    "nothing_passed": "× marks a run where nothing passed.",
+    "outage": "◇ marks a test-environment outage."
+  },
+  "run_table_caption": "Every recorded run, newest first, with the same figures as the chart. Each run is counted as its own report showed it.",
+  "history_text": {
+    "unit_case": "test case",
+    "unit_run": "run",
+    "unit_earlier_run": "earlier run",
+    "unit_outage": "outage",
+    "split": "{passed} passed, {failed} failed, {no_verdict} no verdict",
+    "bar_title": "{date} · {label}: {split}, {cases} ({pct}% passed)",
+    "bar_not_counted": " · {n} not counted",
+    "bar_dropped_out": " · dropped out: {names}",
+    "bar_back": " · returned: {names}",
+    "bar_joined": " · joined: {names}",
+    "bar_week_why": " · last 7 days · {why}",
+    "bar_earlier_why": " · shown because {why}",
+    "glyph_outage": "{date} · test-environment outage: {errors} of {ran} test cases ended in an error.",
+    "glyph_nothing_passed": "{date} · nothing passed in {cases}.",
+    "glyph_no_result": "{date} · no test cases counted{tail}",
+    "glyph_no_result_skipped": " (all {n} skipped).",
+    "glyph_no_result_plain": ".",
+    "break_title": "{runs} not shown: {where}",
+    "break_including": ", including ",
+    "break_and": " and ",
+    "break_no_result": "{n} with no result",
+    "break_nothing_passed": "{n} where nothing passed",
+    "clause_passed": "{passed} passed",
+    "clause_failed": "· {failed} failed",
+    "clause_no_verdict_total": "· {no_verdict} no verdict, {total} in this run",
+    "clause_not_counted": "· {n} not counted",
+    "clause_absent": "not in this run.",
+    "clause_last_run": "Last run {date}:",
+    "clause_no_verdict": "· {no_verdict} no verdict",
+    "gap_nothing_passed": "nothing passed ({cases} ran)",
+    "gap_no_result": "no test cases counted",
+    "gap_no_result_skipped": "no test cases counted ({n} skipped)",
+    "desc_week": "{runs} shown in the last 7 days",
+    "desc_mixed": "{runs} shown: {week} in the last 7 days and {earlier} with major changes",
+    "desc_this_run": "This run: {split}, {cases}.",
+    "plot_title": "Test cases per run, {label}",
+    "label_all": "all collections",
+    "bracket": "last 7 days",
+    "panel_key_html": "<span class=\"tr-key\"><span class=\"k-pass\">■</span> passed <span class=\"k-fail\">■</span> failed <span class=\"k-none\">■</span> no verdict</span>",
+    "runs_of": " Runs from {years}.",
+    "years_and": " and ",
+    "changelog_heading": "Testing tool changelog",
+    "changelog_head": [
+      "Updated",
+      "Wallet",
+      "Change"
+    ],
+    "changelog_number": "Number",
+    "all_wallets": "All wallets",
+    "affected_given": "affected from {date}",
+    "affected_first_run": "first run with this version {date}",
+    "not_drawn": "not marked on the chart",
+    "strip_range": "{n}. {wallet} {version}, {what}. Testing tool updated on {date} ({tag}).",
+    "strip_point": "{n}. Testing tool updated for {wallet} {version} on {date} ({tag}).",
+    "strip_label": "Testing tool updates",
+    "run_table_heading": "Run history",
+    "run_table_head": [
+      "Run",
+      "In the chart because",
+      "New builds",
+      "Dropped out · returned · joined"
+    ],
+    "this_run": "this run",
+    "outage_line": "outage: {errors} of {ran} ended in an error",
+    "row_sub": "{failed} failed · {no_verdict} no verdict",
+    "row_not_counted": " · {n} not counted",
+    "why_week": "last 7 days",
+    "drop_labels": {
+      "out": "Dropped out",
+      "back": "Returned",
+      "joined": "Joined"
+    },
+    "tool_wallet": "Testing tool updated for {wallet} {version} ({n})",
+    "tool_wide": "Testing tool updated",
+    "build_code": "{version} ({code})"
+  },
+  "history_heading_summary": "Test cases per run, last 7 days",
+  "history_heading_detailed": "Test cases per run",
+  "run_table_caption_limited": "The latest {n} of {of} recorded runs, newest first, with the same figures as the chart. Each run is counted as its own report showed it.",
+  "why": {
+    "colls_joined": "{names} joined",
+    "colls_left": "{names} left",
+    "total": "test cases {from} → {to}",
+    "passed": "passed {from} → {to}",
+    "out": "{names} dropped out",
+    "back": "{names} returned",
+    "joined": "{names} joined"
+  }
+}
