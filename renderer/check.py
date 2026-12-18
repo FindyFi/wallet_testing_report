@@ -44,8 +44,14 @@ def missing_text(report: dict, text: Text) -> list:
                 want("changes", d["change"])
         if "flow" in d and "cells" in d:                                   # a matrix row
             want("roles", d["flow"])
-        if "flow" in d and "formats" in d:                                 # a matrix block
-            want("roles_plural", d["flow"])
+            if d.get("offer_delivery"):
+                want("offer_delivery", d["offer_delivery"])
+        if "types" in d and "anchor" in d:                                 # a matrix purpose
+            if d["key"] not in text.get("purposes", {}):
+                need.add(f"purposes.{d['key']}")
+        if "role" in d and "rows" in d:                                    # a role block
+            if d["role"] not in text.get("roles", {}):
+                need.add(f"roles.{d['role']}")
         if "kind" in d and "model" in d:                                   # a device
             if d["kind"]:
                 want("device", d["kind"])
@@ -82,6 +88,13 @@ def missing_text(report: dict, text: Text) -> list:
         want("states", state)
     want("reasons", "blocked")
     want("reasons", "unroutable")
+    verdicts = text.get("verdicts", {})
+    for verdict in ("pass", "fail", "incon", "error"):
+        for field in ("term", "tip", "key_detail"):
+            if field not in verdicts.get(verdict, {}):
+                need.add(f"verdicts.{verdict}.{field}")
+    if "tip_with_reason" not in verdicts:
+        need.add("verdicts.tip_with_reason")
     return sorted(need)
 
 

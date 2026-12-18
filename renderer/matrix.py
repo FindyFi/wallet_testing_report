@@ -44,30 +44,43 @@ def render_status(report, ctx):
     c = ctx.copy["matrix"]
     reasons = ctx.vocab["reasons"]
     page = ctx.copy["page"]
-    tip = _attr(ctx.copy["framework_tip"])
-    extra = (f'{SEP}<span class="uncounted" title="{tip}">'
-             f'{ov["not_counted"]} {esc(c["not_counted"])}</span>' if ov["not_counted"] else "")
-    blocked_part = (f'{SEP}<span class="blocked-n" title="{_attr(reasons["blocked"]["description"])}">'
-                    f'{ov["blocked"]} {esc(c["blocked"])}</span>' if ov["blocked"] else "")
-    blocked_part += (f'{SEP}<span class="blocked-n" '
-                     f'title="{_attr(reasons["unroutable"]["description"])}">'
-                     f'{ov["undelivered"]} {esc(c["undelivered"])}</span>'
-                     if ov["undelivered"] else "")
+    errors = ov.get("errors", 0)
+    split = fill(c["split"], passed=ov["passed"], failed=ov["failed"],
+                 inconclusive=ov.get("inconclusive", 0), errors=errors,
+                 s="" if errors == 1 else "s")
+    # The finer states under Failed and Error (Detailed only); the parts that are zero are left
+    # out. Inconclusive is all Blocked, so it needs no line.
+    tips = {"time_limit": reasons["processing"]["description"],
+            "undelivered": reasons["unroutable"]["description"],
+            "setup": ctx.copy["framework_tip"],
+            "unclassified": c["unclassified_tip"]}
+    finer = []
+    for verdict, tmpl in (("fail", c["fail_detail"]), ("error", c["error_detail"])):
+        parts = [f'<span class="blocked-n" title="{_attr(tips[k])}">{n} '
+                 f'{esc(c["breakdown"][k])}</span>'
+                 for k, n in ((ov.get("breakdown") or {}).get(verdict) or {}).items()
+                 if n and k in tips]
+        if parts:
+            finer.append(fill(esc(tmpl), list=", ".join(parts)))
+    finer_html = f'<p class="split split-finer">{" ".join(finer)}</p>' if finer else ""
+    errors_line = fill(c["errors_line_one" if errors == 1 else "errors_line"], n=errors)
     outage = ""
     if ov["outage"]:
-        outage = ('<p class="outage-line">'
+        outage = ('<p class="outage-line detail-only">'
                   + fill(c["outage"], errors=ov["outage"]["errors"], ran=ov["outage"]["ran"])
                   + '</p>')
     pct = f' ({ov["pct"]}%)' if ov["pct"] is not None else ""
     lines = []
-    for coll in ov["collections"]:
-        name = esc(coll["name"])
-        if coll["anchor"]:
-            name = f'<a href="#{esc(coll["anchor"], quote=True)}">{name}</a>'
+    # Per credential purpose (iter-5); data from before it has only the old collections.
+    groups = ov.get("purposes")
+    if groups is None:
+        groups = ov["collections"]
+    for coll in groups:
+        name = esc(ctx.copy["purposes"][coll["key"]] if "name" not in coll else coll["name"])
         notes = ""
-        if coll["not_counted"]:
-            notes += (f'<span class="cl-left" title="{tip}">'
-                      f'· {coll["not_counted"]} {esc(c["not_counted"])}</span>')
+        if coll.get("errors"):
+            notes += (f'<span class="cl-left">· {coll["errors"]} '
+                      f'{esc(c["error_word" if coll["errors"] == 1 else "errors_word"])}</span>')
         cpct = f' ({coll["pct"]}%)' if coll["pct"] is not None else ""
         lines.append(f'<li><span class="cl-name">{name}</span>'
                      f'{bar(coll["passed"], coll["total"], "bar-120")}'
@@ -84,12 +97,17 @@ def render_status(report, ctx):
         f'<section class="band" aria-label="{_attr(page["status_aria"])}">'
         '<div class="wrap band-grid">'
         '<div class="status">'
-        f'<p class="headline"><span class="figure">{ov["passed"]} of {ov["total"]}</span>'
+        f'<p class="headline detail-only"><span class="figure">{ov["passed"]} / {ov["total"]}</span>'
         f'<span class="fig-text">{esc(c["headline"])}{pct}</span></p>'
-        f'<p class="split">{ov["failed"]} {esc(c["failed"])}{SEP}{ov["inconclusive"]} '
-        f'{esc(c["inconclusive"])}{blocked_part}{extra}</p>{outage}'
-        f'{switch}</div>'
-        f'<div class="coll-part"><ul class="coll-lines">{"".join(lines)}</ul>'
+        '<div class="detail-only">'
+        f'<p class="split">{esc(split)}</p>{finer_html}</div>'
+        f'{switch}<p class="summary-text summary-only">{esc(ctx.copy["summary_text"])}</p>'
+        f'{outage}</div>'
+        f'<div class="score summary-only">'
+        f'<p class="score-figure">{ov["passed"]} / {ov["total"]}</p>'
+        f'<p class="score-text">{esc(c["headline"])}</p>'
+        f'<p class="score-errors">{esc(errors_line)}</p></div>'
+        f'<div class="coll-part detail-only"><ul class="coll-lines">{"".join(lines)}</ul>'
         f'{dropped_html}<p class="cl-note">{esc(ctx.copy["overview_note"])}</p></div>'
         '</div></section>'
     )
@@ -141,7 +159,7 @@ def _td(cell, flow, report, ctx) -> str:
     if state == "blocked":
         what = cell["blocked_type"]
         tmpl = vocab["blocked"]["tip_typed" if what["typed"] else "tip_untyped"]
-        title = [fill(tmpl, type=what["key"])]
+        title = [fill(tmpl, type=type_title(what, ctx) if what["typed"] else what["key"])]
     elif state == "undelivered":
         title = [vocab["undelivered"]["tip"][flow]]
     else:
@@ -185,66 +203,100 @@ def _td(cell, flow, report, ctx) -> str:
             cls += f" change-{change}"
             marker = (f'<span class="chg chg-{change} detail-only" aria-hidden="true">'
                       f'{CHANGE_GLYPH[change]}</span>')
-    return (f'<td class="{cls}" title="{_attr(_lines(title))}">'
-            f'<span class="mark">{ctx.glyph(state)}{marker}</span>{caption}</td>')
+    # The mark follows the verdict in both views (user, 2026-12-17); the caption and tooltip
+    # keep the finer state.
+    verdict = cell.get("verdict")
+    detailed = (f'<span class="cv detail-only" title="{_attr(_lines(title))}">'
+                f'<span class="mark">{ctx.glyph(verdict or state)}{marker}</span>{caption}</span>')
+    if not verdict:                 # a skipped cell, or data from before the verdicts
+        return f'<td class="{cls}" title="{_attr(_lines(title))}">{detailed}</td>'
+    return (f'<td class="{cls} v-{verdict}">'
+            f'<span class="cv summary-only" title="{_attr(_verdict_tip(cell, verdict, ctx))}">'
+            f'<span class="mark">{ctx.glyph(verdict)}</span></span>{detailed}</td>')
 
 
-def _collection_body(coll, ncols, report, ctx) -> str:
+def _verdict_tip(cell, verdict, ctx) -> str:
+    """The Summary cell's tooltip: the verdict, and the short reason when there is one
+    ("Fail: rejected"). Inconclusive is always "no credential to present"."""
+    vocab = ctx.vocab
+    if verdict == "incon":
+        return ctx.copy["verdicts"]["incon"]["tip"]
+    state = cell["state"]
+    key = ("blocked" if state == "blocked" else "unroutable" if state == "undelivered"
+           else cell["reason"])
+    term = ctx.copy["verdicts"][verdict]["term"]
+    if key and key in vocab["reasons"]:
+        return fill(ctx.copy["verdicts"]["tip_with_reason"], verdict=term,
+                    reason=vocab["reasons"][key]["short"])
+    return term
+
+
+def type_title(ctype, ctx) -> str:
+    """"PID as SD-JWT"; "Type not set" for untyped rows. An unknown format code shows as is."""
+    if not ctype.get("name"):
+        return ctx.copy["matrix"]["type_untyped"]
+    fmt = ctype.get("format")
+    return fill(ctx.copy["matrix"]["type_title"], name=ctype["name"],
+                format=ctx.copy["formats"].get(fmt, fmt or ""))
+
+
+def _agent_row(row, role, report, ctx) -> str:
+    cells = "".join(_td(cell, row["flow"], report, ctx) for cell in row["cells"])
+    tip = row["full_label"]
+    if row.get("offer_delivery"):
+        tip = f'{tip}\n{ctx.vocab["offer_delivery"][row["offer_delivery"]]}'
+    return (
+        f'<tr class="agent role-{role}">'
+        f'<th scope="row" class="row-head" title="{_attr(tip)}">'
+        f'<span class="label">{ctx.icon(row["icon"])}'
+        f'<span class="lines"><span class="name">{esc(row["label"])}</span>'
+        f'</span></span></th>'
+        f'{cells}</tr>'
+    )
+
+
+def _purpose_body(purpose, ncols, report, ctx) -> str:
+    """One purpose: its band, then per credential type a type row, a role row per role and the
+    role's agent rows."""
     c = ctx.copy["matrix"]
-    span = ncols + 2
-    cap = f'<span class="cb-cap">{esc(c["other_caption"])}</span>' if coll["other_caption"] else ""
+    span = ncols + 1
     notes = ""
-    if coll["not_counted"]:
-        notes += (f'<span class="cb-note" title="{_attr(ctx.copy["framework_tip"])}">'
-                  f'· {coll["not_counted"]} {esc(c["not_counted"])}</span>')
-    body = [f'<tr class="coll-band"><th scope="rowgroup" colspan="{span}">'
-            f'<span class="band-label"><span class="cb-name">{esc(coll["name"])}</span>'
-            f'<span class="cb-stat">{stat(coll["passed"], coll["total"], coll["pct"])} '
-            f'{esc(c["passed_word"])}</span>{notes}{cap}</span></th></tr>']
-    for block in coll["blocks"]:
-        caption = c["join_types"].join(c["join_formats"].join(pair) for pair in block["formats"])
+    if purpose.get("errors"):
+        n = purpose["errors"]
+        notes += (f'<span class="cb-note">'
+                  f'· {n} {esc(c["error_word" if n == 1 else "errors_word"])}</span>')
+    body = [f'<tr class="purpose-band"><th scope="rowgroup" colspan="{span}">'
+            f'<span class="band-label"><span class="pb-name">'
+            f'{esc(ctx.copy["purposes"][purpose["key"]])}</span>'
+            f'<span class="detail-only"><span class="cb-stat">'
+            f'{stat(purpose["passed"], purpose["total"], purpose["pct"])} '
+            f'{esc(c["purpose_stat"])}</span>{notes}</span></span></th></tr>']
+    for ctype in purpose["types"]:
+        caption = c["join_types"].join(c["join_formats"].join(pair) for pair in ctype["ids"])
         tcap = (f'<span class="tb-cap mono detail-only">{esc(caption)}</span>'
                 if caption else "")
-        title = block["title"] or ctx.vocab["roles_plural"][block["flow"]]
         body.append(f'<tr class="type-band"><th scope="rowgroup" colspan="{span}">'
                     f'<span class="band-label"><span class="tb-name">'
-                    f'{esc(title)}</span>{tcap}</span></th></tr>')
-        for row in block["rows"]:
-            role = (f' <span class="role">{esc(ctx.vocab["roles"][row["flow"]])}</span>'
-                    if coll["typed"] else "")
-            cells = "".join(_td(cell, row["flow"], report, ctx) for cell in row["cells"])
-            total = fill(c["row_total"], passed=row["passed"], total=row["total"])
-            body.append(
-                '<tr class="agent">'
-                f'<th scope="row" class="row-head" title="{_attr(row["full_label"])}">'
-                f'<span class="label">{ctx.icon(row["icon"])}'
-                f'<span class="lines"><span class="name">{esc(row["label"])}{role}</span>'
-                f'<span class="m-total m-only">{esc(total)}</span></span></span></th>'
-                f'{cells}'
-                f'<td class="rt">{stat(row["passed"], row["total"])}'
-                f'{bar(row["passed"], row["total"], "bar-48")}</td></tr>'
-            )
-    return f'<tbody class="coll" id="{esc(coll["anchor"], quote=True)}">{"".join(body)}</tbody>'
+                    f'{esc(type_title(ctype, ctx))}</span>{tcap}</span></th></tr>')
+        for role in ctype["roles"]:
+            body.append(f'<tr class="role-band role-{role["role"]}"><th scope="rowgroup" '
+                        f'colspan="{span}"><span class="band-label">'
+                        f'{esc(ctx.copy["roles"][role["role"]])}</span></th></tr>')
+            body.extend(_agent_row(row, role["role"], report, ctx) for row in role["rows"])
+    return (f'<tbody class="purpose" id="{esc(purpose["anchor"], quote=True)}">'
+            f'{"".join(body)}</tbody>')
 
 
 def _key(report, ctx) -> str:
     c = ctx.copy["matrix"]
     vocab = ctx.vocab
     key = report["matrix"]["key"]
-    failed = (f'<span class="summary-only">{esc(c["key_failed_summary"])}</span>'
-              f'<span class="detail-only">{esc(c["key_failed_detail"])}</span>')
     sep = esc(c["key_sep"])
-    items = [
-        ("pass", esc(c["key_passed_term"]), esc(c["key_passed"])),
-        ("fail", esc(c["key_failed_term"]), failed),
-        ("incon", esc(c["key_incon_term"]), esc(c["key_incon"])),
-    ]
-    if key["show_blocked"]:
-        items.append(("blocked", f'{esc(c["key_blocked_term"])}</strong> {esc(c["key_or"])} '
-                                 f'<strong>{esc(c["key_undelivered_term"])}',
-                      esc(vocab["blocked"]["key_text"])))
-    if key["show_not_counted"]:
-        items.append(("uncounted", esc(c["key_uncounted_term"]), esc(c["key_uncounted"])))
+    verdicts = ctx.copy["verdicts"]
+    # The four marks, as in the Summary; the finer labels under the marks are explained by the
+    # reason key below.
+    items = [(v, esc(verdicts[v]["term"]), esc(verdicts[v]["key_detail"]))
+             for v in ("pass", "fail", "incon", "error")]
     lis = [f'<li><span class="k-glyph">{decorative(ctx.glyph(state))}</span>'
            f'<span><strong>{term}</strong>{sep}{text}</span></li>' for state, term, text in items]
     changes = ""
@@ -266,7 +318,12 @@ def _key(report, ctx) -> str:
     if entries:
         reasons = (f'<div class="reason-key detail-only"><p class="caption">'
                    f'{esc(c["reason_key_caption"])}</p><dl>{"".join(entries)}</dl></div>')
-    return f'<div class="key-block"><ul class="key">{"".join(lis)}</ul>{changes}{reasons}</div>'
+    verdicts = ctx.copy["verdicts"]
+    line = "".join(f'<li title="{_attr(verdicts[v]["tip"])}">'
+                   f'<span class="k-glyph">{decorative(ctx.glyph(v))}</span>'
+                   f'{esc(verdicts[v]["term"])}</li>' for v in ("pass", "fail", "incon", "error"))
+    return (f'<div class="key-block"><ul class="key-line summary-only">{line}</ul>'
+            f'<ul class="key detail-only">{"".join(lis)}</ul>{changes}{reasons}</div>')
 
 
 def _devices_note(devices, ctx) -> str:
@@ -297,18 +354,24 @@ def render_results(report, ctx):
         return (f'<section class="sec" id="results"><h2>{esc(c["results_heading"])}</h2>'
                 f'<p class="empty">{esc(text)}</p></section>')
     head = (f'<tr><th scope="col" class="corner"><span class="sr-only">{esc(c["corner"])}</span>'
-            '</th>' + "".join(_wallet_th(col, ctx) for col in m["columns"])
-            + f'<th scope="col" class="rt-head"><span>{esc(c["passed_head"])}</span></th></tr>')
+            '</th>' + "".join(_wallet_th(col, ctx) for col in m["columns"]) + '</tr>')
     fit = " ".join(cls for cls, on in (("fit-desktop", m["fit"]["desktop"]),
                                        ("fit-mobile", m["fit"]["mobile"])) if on)
     ncols = len(m["columns"])
-    bodies = "".join(_collection_body(coll, ncols, report, ctx) for coll in m["collections"])
+    bodies = "".join(_purpose_body(p, ncols, report, ctx) for p in m["purposes"])
     note = ""
     if report.get("devices"):
         note = (f'<p class="caption devices-note detail-only">'
                 f'{esc(_devices_note(report["devices"], ctx))}</p>')
+    # An outage run gets a mark beside the heading in Summary: the sentence is its tooltip.
+    mark = ""
+    out = report["overview"].get("outage")
+    if out:
+        mark = (f'<span class="outage-mark summary-only" '
+                f'title="{_attr(fill(c["outage"], errors=out["errors"], ran=out["ran"]))}">'
+                f'<span aria-hidden="true">\u25c7</span> {esc(c["outage_mark"])}</span>')
     return (
-        f'<section class="sec" id="results"><h2>{esc(c["results_heading"])}</h2>'
+        f'<section class="sec" id="results"><h2>{esc(c["results_heading"])}{mark}</h2>'
         f'{_key(report, ctx)}'
         f'<div class="matrix-frame"><div class="matrix-wrap {fit}"><table class="matrix">'
         f'<thead>{head}</thead>{bodies}</table></div></div>{note}</section>'

@@ -90,11 +90,14 @@ class Ctx:
 
     def glyph(self, state: str) -> str:
         """The inline SVG of a status state (pass, fail, incon, skip, none, uncounted, blocked,
-        undelivered)."""
+        undelivered) or of the Summary's verdict "error"."""
         if state not in self._glyphs:
-            name = "blocked" if state == "undelivered" else state
+            # Finer states draw their verdict's mark (data from before the verdicts).
+            name = {"blocked": "incon", "undelivered": "fail", "uncounted": "error"}.get(state, state)
             svg = (self.template / "glyphs" / f"{name}.svg").read_text(encoding="utf-8")
-            label = esc(self.vocab["states"][state], quote=True)
+            # A Summary verdict mark ("error") is named by the verdicts' text.
+            label = esc(self.vocab["states"].get(state) or self.copy["verdicts"][state]["term"],
+                        quote=True)
             self._glyphs[state] = re.sub(r'aria-label="[^"]*"', f'aria-label="{label}"', svg,
                                          count=1)
         return self._glyphs[state]

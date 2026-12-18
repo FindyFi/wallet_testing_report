@@ -570,4 +570,4 @@ def render_history(report: dict, ctx, since_html: str) -> str:
         parts.append(table)
     if not any(parts):
         return ""
-    return f'<section class="sec" id="history"><h2>History</h2>{"".join(parts)}</section>'
+    return f'<section class="sec detail-only" id="history"><h2>History</h2>{"".join(parts)}</section>'
