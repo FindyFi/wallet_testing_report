@@ -14,7 +14,7 @@ LINK_ICON_FILES = {"github": "link-github.svg"}
 def render_header(report: dict, ctx, targets: set) -> str:
     links = [f'<a href="#{slug}">{esc(label)}</a>' for slug, label in ctx.copy["top_links"]
              if slug in targets]
-    line = ('<p class="toplinks">' + '<span class="sep"> · </span>'.join(links) + '</p>'
+    line = ('<p class="toplinks detail-only">' + '<span class="sep"> · </span>'.join(links) + '</p>'
             if links else "")
     page = ctx.copy["page"]
     subline = fill(page["subline"], datetime=run_date(report["run"]["ts"]))

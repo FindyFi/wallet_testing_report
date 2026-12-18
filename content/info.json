@@ -31,21 +31,14 @@
     {
       "title": "The test suite",
       "body": [
-        "Results come from <strong>Findy Wallet Tester</strong>, an open-source, automated",
-        "interoperability test suite. Each wallet is tested against the <strong>Pension demo</strong>",
-        "issuers and verifiers and public EUDI Wallet test services (PID, mDL and age-verification",
-        "credentials in mdoc and SD-JWT formats, from reference, playground and vendor deployments).",
-        "The provider configuration lists every issuer and verifier and where it is deployed."
+        "Results come from <strong>Findy Wallet Tester</strong>, an open-source automated test suite.",
+        "The provider configuration lists every issuer and verifier it tests."
       ],
       "links": [
         {
           "label": "Findy Wallet Tester",
           "href": "https://github.com/FindyFi/findy_wallet_tester",
           "icon": "github"
-        },
-        {
-          "label": "Pension demo",
-          "href": "https://pensiondemo.findy.fi/"
         },
         {
           "label": "Provider configuration",
@@ -58,44 +51,18 @@
     {
       "title": "Questions or issues",
       "body": [
-        "Results come from one automated run and do not cover every real-world case.",
-        "A pass means the flow worked within the limits of the test. A failure can come from",
-        "configuration differences, network problems or test environment limits, not only from",
-        "incompatibility. If a result looks wrong, or a wallet, issuer or verifier should be added,",
-        "open an issue in the <strong>Findy Wallet Tester GitHub repository</strong>.",
-        "Feedback and contributions are welcome."
+        "Results come from one automated run.",
+        "A failure can come from configuration, network or test environment limits, not only from incompatibility.",
+        "If a result looks wrong, or a wallet, issuer or verifier should be added, open an issue in the <strong>Findy Wallet Tester</strong> GitHub repository."
       ],
       "column": "left"
     },
     {
       "title": "Reading the matrix",
       "body": [
-        "Rows are <strong>issuers and verifiers</strong>, columns are <strong>wallet apps</strong>.",
-        "A cell shows whether the wallet completed the flow with that issuer or verifier.",
-        "Issuer rows test credential offer and acceptance, verifier rows test presentation request",
-        "and response. Each cell is independent: a pass between one vendor's own wallet and service",
-        "says nothing about other vendors."
-      ],
-      "column": "right"
-    },
-    {
-      "title": "Status key",
-      "legend": [
-        {
-          "outcome": "Passed",
-          "term": "Pass",
-          "description": "The full protocol flow completed successfully end-to-end."
-        },
-        {
-          "outcome": "Failed",
-          "term": "Fail",
-          "description": "The flow did not complete. The wallet or agent rejected the request, timed out, or returned an unexpected response."
-        },
-        {
-          "outcome": "Error",
-          "term": "Error",
-          "description": "The test runner hit an unexpected exception before the flow could be evaluated. The result is inconclusive."
-        }
+        "Rows are <strong>issuers and verifiers</strong>, grouped by credential. Columns are <strong>wallet apps</strong>.",
+        "Each cell is one test case: an issuer row tests receiving the credential, a verifier row tests presenting it.",
+        "A pass between a vendor's own wallet and service says nothing about other vendors."
       ],
       "column": "right"
     }

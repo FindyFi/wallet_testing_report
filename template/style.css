@@ -2,6 +2,8 @@
   --ink: #282539;
   --ink-strong: #0b064d;
   --brand: #0901b9;
+  --issuer: #0901b9;
+  --verifier: #2bb5d8;
   --band: #ebf9fd;
   --cyan: #8de4fe;
   --muted: #5d5a70;
@@ -21,7 +23,6 @@
 /* View switching: pure CSS, no script. A shown element keeps its natural display. */
 body:not(:has(#view-detail:checked)) .detail-only { display: none !important; }
 body:has(#view-detail:checked) .summary-only { display: none !important; }
-.m-only { display: none; }
 
 /* Base */
 *, *::before, *::after { box-sizing: border-box; }
@@ -84,7 +85,6 @@ span.icon.badge {
 /* Bars */
 .bar { display: inline-block; position: relative; height: 8px; width: 160px; background: var(--track); vertical-align: middle; overflow: hidden; }
 .bar .fill { display: block; height: 100%; background: var(--pass); }
-.bar-48 { width: 48px; }
 .bar-120 { width: 120px; }
 
 /* Sections */
@@ -111,8 +111,13 @@ h1::after { content: ""; display: block; width: 64px; height: 3px; background: v
 .headline { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .figure { font-size: 32px; line-height: 40px; font-weight: 700; color: var(--ink-strong); letter-spacing: -0.01em; }
 .fig-text { font-size: 14px; color: var(--ink); }
+/* Summary: the overall figure as its own block on the right of the band */
+.score { justify-self: end; align-self: center; width: 100%; max-width: 360px; }
+.score-figure { font-size: 48px; line-height: 56px; font-weight: 700; color: var(--ink-strong); letter-spacing: -0.01em; }
+.score-text { margin-top: 4px; font-size: 14px; color: var(--ink); }
 .split { margin-top: 4px; font-size: 14px; color: var(--muted); }
 .outage-line { margin-top: 4px; font-size: 12px; color: var(--incon); }
+.outage-mark { margin-left: 12px; padding: 2px 8px; border: 1.5px solid var(--incon); border-radius: 4px; font-size: 13px; font-weight: 700; color: var(--incon); vertical-align: middle; cursor: help; white-space: nowrap; }
 .view-row { margin-top: 16px; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .vs-hint { flex-basis: 100%; font-size: 12px; color: var(--muted); }
 
@@ -181,9 +186,8 @@ ul.key.key-changes { margin-top: 8px; }
 .matrix-wrap:not(.fit-desktop) { overflow-x: auto; }
 table.matrix { border-collapse: separate; border-spacing: 0; }
 @media (min-width: 641px) {
-  /* The row head 240px, Passed 80px, the wallet columns share the rest, in both views. */
+  /* The row head 240px, the wallet columns share the rest, in both views. */
   .matrix-wrap.fit-desktop table.matrix { width: 100%; table-layout: fixed; }
-  .matrix-wrap.fit-desktop .matrix thead th.rt-head { width: 80px; }
   .matrix-wrap.fit-desktop .matrix thead th.wcol, .matrix-wrap.fit-desktop td.cell { min-width: 0; }
 }
 
@@ -198,7 +202,6 @@ table.matrix { border-collapse: separate; border-spacing: 0; }
 .wname { font-size: 12px; line-height: 16px; font-weight: 700; color: var(--ink-strong); text-align: center; }
 .variant { display: block; font-weight: 400; color: var(--muted); }
 .wcol .ver { display: block; margin-top: 4px; color: var(--muted); font-weight: 400; }
-.matrix thead th.rt-head { text-align: right; font-size: 12px; font-weight: 700; color: var(--ink-strong); }
 
 /* Collection band rows */
 .matrix tr.coll-band > th { background: var(--band); padding: 8px; text-align: left; font-weight: 400; vertical-align: middle; }
@@ -215,6 +218,17 @@ tbody.coll + tbody.coll tr.coll-band > th { border-top: 24px solid var(--bg); }
 .tb-name { font-size: 14px; font-weight: 700; color: var(--ink-strong); }
 .tb-cap { margin-left: 12px; font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
 
+.matrix tr.purpose-band > th { background: none; padding: 32px 8px 8px; text-align: left; font-weight: 400; vertical-align: bottom; border-bottom: 2px solid var(--ink-strong); }
+.matrix tbody.purpose:first-of-type tr.purpose-band > th { padding-top: 16px; }
+.pb-name { font-size: 18px; line-height: 24px; font-weight: 700; color: var(--ink-strong); margin-right: 12px; }
+.matrix tr.role-band > th { background: none; border: 0; padding: 8px 8px 4px 12px; text-align: left; font-size: 12px; font-weight: 700; color: var(--ink-strong); text-transform: uppercase; letter-spacing: .06em; }
+.matrix tr.role-issuer > th:first-child { box-shadow: inset 3px 0 0 var(--issuer); }
+.matrix tr.role-verifier > th:first-child { box-shadow: inset 3px 0 0 var(--verifier); }
+.matrix tr.agent.role-issuer > th.row-head, .matrix tr.agent.role-verifier > th.row-head { padding-left: 12px; }
+.summary-text { max-width: 720px; margin: 16px 0 0; font-size: 14px; line-height: 20px; color: var(--ink); }
+ul.key-line { display: flex; flex-wrap: wrap; gap: 8px 12px; font-size: 12px; margin: 0 0 16px; padding: 0; list-style: none; }
+ul.key-line li { display: inline-flex; align-items: center; gap: 6px; margin-right: 12px; cursor: help; }
+
 /* Agent rows */
 .matrix tr.agent > * { border-bottom: 1px solid var(--line); }
 .matrix th.row-head { width: 240px; min-width: 240px; max-width: 240px; padding: 8px 12px; text-align: left; font-size: 14px; font-weight: 400; color: var(--ink); vertical-align: middle; background: var(--bg); }
@@ -222,18 +236,20 @@ tbody.coll + tbody.coll tr.coll-band > th { border-top: 24px solid var(--bg); }
 .matrix .name { font-size: 14px; color: var(--ink); }
 .role { font-size: 12px; color: var(--muted); }
 .lines { flex: 0 1 auto; min-width: 0; }
-.m-total { font-size: 12px; color: var(--muted); margin-top: 4px; }
 .matrix tr.agent:hover > th, .matrix tr.agent:hover > td { background: #f7f7fa; }
 td.cell { position: relative; min-width: 72px; padding: 8px 12px; text-align: center; vertical-align: middle; }
-td.cell.s-pass { background: var(--pass-tint); }
-.matrix tr.agent:hover > td.cell.s-pass { background: #d3ecdc; }
 .g { display: block; margin: auto; }
 .g-pass { width: 18px; height: 18px; }
 .g-fail { width: 12px; height: 12px; }
 .g-incon { width: 16px; height: 16px; }
 .g-skip, .g-none { width: 18px; height: 18px; color: var(--muted); }
-.g-uncounted { width: 14px; height: 14px; }
-.g-blocked { width: 14px; height: 14px; }
+/* Larger marks and logos in the matrix (the key keeps the small ones) */
+.matrix td.cell .g-pass { width: 24px; height: 24px; }
+.matrix td.cell .g-fail { width: 16px; height: 16px; }
+.matrix td.cell .g-incon { width: 22px; height: 22px; }
+.matrix td.cell .g-skip, .matrix td.cell .g-none { width: 22px; height: 22px; }
+.matrix thead .wlabel .icon { width: 32px; height: 32px; border-radius: 6px; }
+.matrix .row-head .icon { width: 24px; height: 24px; }
 .mark { position: relative; display: inline-block; }
 .mark .g { display: block; }
 .chg { font-size: 10px; line-height: 1; }
@@ -244,8 +260,6 @@ td.cell.s-pass { background: var(--pass-tint); }
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden;
   font-size: 12px; line-height: 16px; color: var(--muted); text-align: center; margin-top: 4px;
 }
-td.rt { text-align: right; vertical-align: middle; font-size: 14px; padding: 8px 12px; white-space: nowrap; }
-td.rt .bar { display: block; margin-left: auto; margin-top: 4px; }
 
 /* Flow line */
 .flow-row { display: flex; align-items: flex-start; gap: 24px; margin-top: 24px; }
@@ -396,13 +410,14 @@ table.tool-log { width: 100%; table-layout: fixed; border-collapse: collapse; ma
 .page-foot::before { content: ""; display: block; height: 1px; background: var(--line); margin-bottom: 24px; }
 
 @media (max-width: 640px) {
+  .pb-name { font-size: 16px; }
   .wrap { padding-left: 16px; padding-right: 16px; }
   .d-only { display: none !important; }
-  .m-only { display: inline; }
-  .m-total { display: block; }
   h1 { font-size: 24px; line-height: 32px; }
   .band-grid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .figure { font-size: 24px; line-height: 32px; }
+  .score { order: -1; justify-self: start; max-width: none; }
+  .score-figure { font-size: 32px; line-height: 40px; }
   .cl-name { width: 120px; }
   .coll-lines li { grid-template-columns: 120px minmax(0, 1fr); }
   .coll-lines .bar { width: 100px; }
@@ -447,10 +462,6 @@ table.tool-log { width: 100%; table-layout: fixed; border-collapse: collapse; ma
   .matrix .name { overflow-wrap: break-word; }
   .wlabel { gap: 4px; height: 104px; justify-content: space-between; }
   .wcol .ver-code { display: none; }
-  /* The total column moves under the row name. It keeps a zero-width slot so the band rows'
-     colspan still matches the table's columns. */
-  .matrix th.rt-head, .matrix td.rt { width: 0; min-width: 0; padding: 0; }
-  .matrix th.rt-head > *, .matrix td.rt > * { display: none; }
   .wname { display: inline-block; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; font-size: 12px; font-weight: 700; }
   .variant { display: inline; }
   .wcol .ver { max-width: 64px; margin-left: auto; margin-right: auto; overflow-wrap: anywhere; }
@@ -463,8 +474,10 @@ table.tool-log { width: 100%; table-layout: fixed; border-collapse: collapse; ma
   .matrix thead th.corner { left: 0; z-index: 3; }
   .matrix thead th.wcol { min-width: 64px; }
   td.cell { min-width: 64px; padding: 8px 4px; }
-  .matrix td.cell:last-child, .matrix td.cell:has(+ td.rt) { padding-right: 24px; }
-  .matrix thead th.wcol:last-child, .matrix thead th.wcol:has(+ th.rt-head) { padding-right: 24px; }
+  .matrix thead .wlabel .icon { width: 24px; height: 24px; }
+  .matrix td.cell .g-pass { width: 22px; height: 22px; }
+  .matrix td.cell:last-child { padding-right: 24px; }
+  .matrix thead th.wcol:last-child { padding-right: 24px; }
   .matrix-frame:has(.matrix-wrap:not(.fit-mobile))::after { display: block; }
   body:has(#view-detail:checked) .matrix-frame::after { display: block; }
 
@@ -473,8 +486,13 @@ table.tool-log { width: 100%; table-layout: fixed; border-collapse: collapse; ma
   body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix { width: 100%; table-layout: fixed; }
   body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix thead th.wcol { min-width: 0; padding: 8px 0; }
   body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix td.cell { min-width: 0; padding: 4px 0; }
-  body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix thead th.wcol:last-child,
-  body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix thead th.wcol:has(+ th.rt-head) { padding-right: 0; }
-  body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix td.cell:last-child,
-  body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix td.cell:has(+ td.rt) { padding-right: 0; }
+  body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix thead th.wcol:last-child { padding-right: 0; }
+  body:not(:has(#view-detail:checked)) .matrix-wrap.fit-mobile .matrix td.cell:last-child { padding-right: 0; }
 }
+
+/* Summary verdicts (2026-12-17): pass, fail and error; the error mark is an amber "!" triangle */
+.g-error { width: 18px; height: 18px; }
+.matrix td.cell .g-error { width: 23px; height: 23px; }
+td.cell .cv { display: block; }
+.score-errors { margin-top: 4px; font-size: 14px; color: var(--ink); }
+.split-finer { font-size: 12px; }
